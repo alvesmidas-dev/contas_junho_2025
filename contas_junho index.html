@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Contas a Pagar — Junho 2025</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #EAECF0;
+    min-height: 100vh;
+    padding: 16px 12px 32px;
+  }
+
+  header {
+    background: #1F2D3D;
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 14px;
+  }
+
+  header h1 {
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  header p {
+    color: #8FA3B1;
+    font-size: 12px;
+    margin-top: 3px;
+  }
+
+  .resumo {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .resumo-box {
+    flex: 1;
+    background: #fff;
+    border-radius: 12px;
+    padding: 12px 14px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+  }
+
+  .resumo-box .label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #9CA3AF;
+    margin-bottom: 4px;
+  }
+
+  .resumo-box .valor {
+    font-family: 'DM Mono', monospace;
+    font-size: 15px;
+    font-weight: 500;
+    color: #1D4ED8;
+  }
+
+  .resumo-box.pago .valor { color: #059669; }
+
+  .lista { display: flex; flex-direction: column; gap: 8px; }
+
+  .item {
+    background: #fff;
+    border-radius: 12px;
+    padding: 14px 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    transition: opacity 0.2s;
+  }
+
+  .item.pago { opacity: 0.55; }
+
+  .item-info { flex: 1; min-width: 0; }
+
+  .item-desc {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1F2D3D;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .item.pago .item-desc {
+    text-decoration: line-through;
+    color: #9CA3AF;
+  }
+
+  .item-data {
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    color: #9CA3AF;
+    margin-top: 3px;
+  }
+
+  .item-direita {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 7px;
+    flex-shrink: 0;
+  }
+
+  .item-valor {
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    font-weight: 500;
+    color: #1D4ED8;
+  }
+
+  .item.pago .item-valor { color: #9CA3AF; }
+
+  /* Botão grande e fácil de tocar */
+  .btn-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 99px;
+    border: none;
+    cursor: pointer;
+    min-width: 88px;
+    min-height: 32px;
+    justify-content: center;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition: transform 0.12s, filter 0.12s;
+  }
+
+  .btn-status:active {
+    transform: scale(0.93);
+    filter: brightness(0.93);
+  }
+
+  .btn-status.pagar { background: #FEF3C7; color: #92400E; }
+  .btn-status.pago  { background: #D1FAE5; color: #065F46; }
+
+  .btn-status .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .btn-status.pagar .dot { background: #D97706; }
+  .btn-status.pago  .dot { background: #059669; }
+
+  .divider-data {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #9CA3AF;
+    padding: 4px 4px 2px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Contas a Pagar</h1>
+  <p>Junho 2025 — do vencimento mais próximo</p>
+</header>
+
+<div class="resumo">
+  <div class="resumo-box">
+    <div class="label">Total</div>
+    <div class="valor" id="val-total">R$ 8.905,86</div>
+  </div>
+  <div class="resumo-box pago">
+    <div class="label">Já pago</div>
+    <div class="valor" id="val-pago">R$ 0,00</div>
+  </div>
+  <div class="resumo-box">
+    <div class="label">Restante</div>
+    <div class="valor" id="val-restante">R$ 8.905,86</div>
+  </div>
+</div>
+
+<div class="lista" id="lista">
+
+  <div class="divider-data">10 de junho</div>
+
+  <div class="item" data-valor="875.34">
+    <div class="item-info">
+      <div class="item-desc">Pensão</div>
+      <div class="item-data">Vence 10/06/2025</div>
+    </div>
+    <div class="item-direita">
+      <div class="item-valor">R$ 875,34</div>
+      <button class="btn-status pagar" onclick="alternar(this)">
+        <span class="dot"></span>A pagar
+      </button>
+    </div>
+  </div>
+
+  <div class="item" data-valor="490.72">
+    <div class="item-info">
+      <div class="item-desc">Condomínio</div>
+      <div class="item-data">Vence 10/06/2025</div>
+    </div>
+    <div class="item-direita">
+      <div class="item-valor">R$ 490,72</div>
+      <button class="btn-status pagar" onclick="alternar(this)">
+        <span class="dot"></span>A pagar
+      </button>
+    </div>
+  </div>
+
+  <div class="divider-data">20 de junho</div>
+
+  <div class="item" data-valor="527.26">
+    <div class="item-info">
+      <div class="item-desc">Cartão Itaú</div>
+      <div class="item-data">Vence 20/06/2025</div>
+    </div>
+    <div class="item-direita">
+      <div class="item-valor">R$ 527,26</div>
+      <button class="btn-status pagar" onclick="alternar(this)">
+        <span class="dot"></span>A pagar
+      </button>
+    </div>
+  </div>
+
+  <div class="divider-data">22 de junho</div>
+
+  <div class="item" data-valor="1633.78">
+    <div class="item-info">
+      <div class="item-desc">Boleto do Apartamento</div>
+      <div class="item-data">Vence 22/06/2025</div>
+    </div>
+    <div class="item-direita">
+      <div class="item-valor">R$ 1.633,78</div>
+      <button class="btn-status pagar" onclick="alternar(this)">
+        <span class="dot"></span>A pagar
+      </button>
+    </div>
+  </div>
+
+  <div class="divider-data">24 de junho</div>
+
+  <div class="item" data-valor="4725.00">
+    <div class="item-info">
+      <div class="item-desc">Pagamento Italine</div>
+      <div class="item-data">Vence 24/06/2025</div>
+    </div>
+    <div class="item-direita">
+      <div class="item-valor">R$ 4.725,00</div>
+      <button class="btn-status pagar" onclick="alternar(this)">
+        <span class="dot"></span>A pagar
+      </button>
+    </div>
+  </div>
+
+  <div class="divider-data">25 de junho</div>
+
+  <div class="item" data-valor="653.76">
+    <div class="item-info">
+      <div class="item-desc">Conta do Móvel</div>
+      <div class="item-data">Vence 25/06/2025</div>
+    </div>
+    <div class="item-direita">
+      <div class="item-valor">R$ 653,76</div>
+      <button class="btn-status pagar" onclick="alternar(this)">
+        <span class="dot"></span>A pagar
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const TOTAL = 8905.86;
+
+  function fmt(v) {
+    return 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function alternar(btn) {
+    const item = btn.closest('.item');
+    const isPagar = btn.classList.contains('pagar');
+    if (isPagar) {
+      btn.classList.replace('pagar', 'pago');
+      btn.innerHTML = '<span class="dot"></span>Pago';
+      item.classList.add('pago');
+    } else {
+      btn.classList.replace('pago', 'pagar');
+      btn.innerHTML = '<span class="dot"></span>A pagar';
+      item.classList.remove('pago');
+    }
+    atualizar();
+  }
+
+  function atualizar() {
+    let totalPago = 0;
+    document.querySelectorAll('.item.pago').forEach(el => {
+      totalPago += parseFloat(el.dataset.valor);
+    });
+    const restante = TOTAL - totalPago;
+    document.getElementById('val-pago').textContent = fmt(totalPago);
+    document.getElementById('val-restante').textContent = fmt(restante);
+  }
+</script>
+</body>
+</html>
